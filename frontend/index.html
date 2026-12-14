@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberType — Typing Speed Test</title>
+  <meta name="description" content="Minimalist Python-powered typing speed test with Easy, Medium, and Hard modes, accuracy tracking, and error analysis.">
+
+  <!-- Minimalist Tech Fonts: IBM Plex Sans & IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+  <div class="tech-grid" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand" id="brand-logo" role="button" tabindex="0" title="Return to Home">
+        <span class="brand-mark">&gt;_</span>
+        <span class="brand-name">Cyber<span class="accent">Type</span></span>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span>Engine</span>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- VIEW 1: DIFFICULTY SELECTION -->
+      <section id="view-mode-selection" class="view active-view" aria-label="Difficulty Selection">
+        <div class="hero">
+          <p class="hero-kicker">Typing Speed Test</p>
+          <h1 class="hero-title">Measure Speed &amp; Precision</h1>
+          <p class="hero-subtitle"> Test your typing speed, measure your accuracy, and track your WPM in real time !</p>
+        </div>
+
+        <div class="modes-grid">
+          <article class="mode-card mode-easy" data-mode="easy" tabindex="0" role="button" aria-label="Start Easy Mode">
+            <div class="mode-top">
+              <span class="mode-tag">1 Sentence</span>
+            </div>
+            <h2>Easy Mode</h2>
+            <p class="mode-desc">One clean English sentence with basic punctuation. Ideal for beginners and warm-ups.</p>
+            <dl class="mode-specs">
+              <div><dt>Length</dt><dd>1 Sentence</dd></div>
+              <div><dt>Focus</dt><dd>A–Z &amp; Basic Punctuation</dd></div>
+            </dl>
+            <button class="btn btn-mode" type="button">Start Easy &rarr;</button>
+          </article>
+
+          <article class="mode-card mode-medium" data-mode="medium" tabindex="0" role="button" aria-label="Start Medium Mode">
+            <div class="mode-top">
+              <span class="mode-tag">5 Sentences</span>
+            </div>
+            <h2>Medium Mode</h2>
+            <p class="mode-desc">Five sentences featuring numbers (0–9), percentages, dates, and mixed punctuation.</p>
+            <dl class="mode-specs">
+              <div><dt>Length</dt><dd>5 Sentences</dd></div>
+              <div><dt>Focus</dt><dd>Numbers, Facts &amp; Quotes</dd></div>
+            </dl>
+            <button class="btn btn-mode" type="button">Start Medium &rarr;</button>
+          </article>
+
+          <article class="mode-card mode-hard" data-mode="hard" tabindex="0" role="button" aria-label="Start Hard Mode">
+            <div class="mode-top">
+              <span class="mode-tag">10 Sentences</span>
+            </div>
+            <h2>Hard Mode</h2>
+            <p class="mode-desc">Ten complex sentences with code snippets, shell commands, and special symbols (@, #, $, %, &amp;).</p>
+            <dl class="mode-specs">
+              <div><dt>Length</dt><dd>10 Sentences</dd></div>
+              <div><dt>Focus</dt><dd>Code, Symbols &amp; Syntax</dd></div>
+            </dl>
+            <button class="btn btn-mode" type="button">Start Hard &rarr;</button>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 2: TYPING TEST -->
+      <section id="view-typing-test" class="view hidden-view" aria-label="Typing Test">
+        <div class="test-bar">
+          <div class="test-mode-info">
+            <span id="active-mode-dot" class="mode-dot"></span>
+            <strong id="active-mode-name">Easy Mode</strong>
+            <span class="sep">/</span>
+            <span id="active-sentence-count">1 Sentence</span>
+          </div>
+
+          <div class="live-metrics">
+            <div class="metric-chip timer-chip" title="Elapsed Time">
+              <span class="chip-label">Time</span>
+              <span id="live-timer" class="chip-val mono">00:00.0</span>
+            </div>
+            <div class="metric-chip" title="Live Accuracy">
+              <span class="chip-label">Acc</span>
+              <span id="live-accuracy" class="chip-val mono">100%</span>
+            </div>
+            <div class="metric-chip" title="Characters Progress">
+              <span class="chip-label">Chars</span>
+              <span id="live-progress-chars" class="chip-val mono">0 / 0</span>
+            </div>
+          </div>
+
+          <div class="test-actions">
+            <button id="btn-cancel-test" class="btn btn-ghost btn-sm" type="button">Change Mode</button>
+            <button id="btn-restart-test" class="btn btn-ghost btn-sm" type="button">New Text</button>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div id="test-progress-bar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+
+        <div class="panel terminal-panel">
+          <div class="terminal-head">
+            <span class="mono terminal-path">stream://target-text</span>
+            <span id="typing-status-hint" class="status-hint">Start typing below to start timer</span>
+          </div>
+          <div class="sentence-box">
+            <div id="text-to-type" class="text-stream mono" role="region" aria-label="Text to type"></div>
+          </div>
+        </div>
+
+        <div class="panel input-panel">
+          <div class="input-head">
+            <label for="typing-input" class="input-label">Your Input</label>
+            <span class="input-shortcut">Desktop: <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to submit</span>
+          </div>
+
+          <textarea
+            id="typing-input"
+            class="typing-textarea mono"
+            placeholder="Tap or click here and type the text above..."
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            rows="4"
+          ></textarea>
+
+          <div class="input-foot">
+            <div class="input-live-counts mono">
+              <span id="input-word-count">0 words</span>
+              <span class="sep">•</span>
+              <span id="input-char-count">0 chars</span>
+            </div>
+            <button id="btn-submit-test" class="btn btn-primary" type="button">Submit Test</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: RESULT CARD -->
+      <section id="view-results" class="view hidden-view" aria-label="Test Results">
+        <div class="result-header">
+          <div class="result-badges">
+            <span id="res-rating-pill" class="rating-pill">Pro Typist</span>
+            <span id="res-mode-tag" class="mode-pill">Easy Mode</span>
+          </div>
+          <h2 class="result-title">Performance Report</h2>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="panel metric-card accent-cyan">
+            <span class="metric-label">Typing Speed</span>
+            <div class="metric-value mono"><span id="res-wpm">0.0</span> <small>WPM</small></div>
+            <p class="metric-sub">Gross: <span id="res-gross-wpm">0.0</span> WPM • <span id="res-cpm">0</span> CPM</p>
+          </div>
+
+          <div class="panel metric-card accent-green">
+            <span class="metric-label">Accuracy</span>
+            <div class="metric-value mono"><span id="res-accuracy">0.0%</span></div>
+            <p class="metric-sub" id="res-accuracy-desc">Precision</p>
+          </div>
+
+          <div class="panel metric-card accent-violet">
+            <span class="metric-label">Time Taken</span>
+            <div class="metric-value mono"><span id="res-time-taken">0.0s</span></div>
+            <p class="metric-sub" id="res-time-detail">Elapsed duration</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="section-heading">Character Statistics</h3>
+          <div class="stats-grid">
+            <div class="stat-tile"><span>Total Characters</span><strong id="res-total-chars" class="mono">0</strong></div>
+            <div class="stat-tile is-good"><span>Correct</span><strong id="res-correct-chars" class="mono">0</strong></div>
+            <div class="stat-tile is-bad"><span>Incorrect</span><strong id="res-incorrect-chars" class="mono">0</strong></div>
+            <div class="stat-tile"><span>Typed</span><strong id="res-typed-chars" class="mono">0</strong></div>
+            <div class="stat-tile is-warn"><span>Word Errors</span><strong id="res-spelling-count" class="mono">0</strong></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="section-heading">Spelling &amp; Word Errors</h3>
+          <div id="spelling-errors-content"></div>
+        </div>
+
+        <div class="panel">
+          <div class="diff-head">
+            <h3 class="section-heading">Error Analysis (Original vs Submitted)</h3>
+            <div class="diff-legend">
+              <span><i class="dot dot-correct"></i> Correct</span>
+              <span><i class="dot dot-mismatch"></i> Error</span>
+              <span><i class="dot dot-missing"></i> Missing</span>
+              <span><i class="dot dot-extra"></i> Extra</span>
+            </div>
+          </div>
+          <div id="diff-viewer-content" class="diff-box mono"></div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-retest" class="btn btn-primary" type="button">Retest (Choose Mode)</button>
+          <button id="btn-retry-same" class="btn btn-secondary" type="button">Try Same Mode Again</button>
+          <button id="btn-copy-stats" class="btn btn-ghost" type="button">Copy Score</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>CyberType • Make with Love ❤️ </p>
+    </footer>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+</body>
+</html>
