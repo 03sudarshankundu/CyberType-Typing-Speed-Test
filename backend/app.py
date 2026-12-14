@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from flask import Flask, jsonify, request, send_from_directory, session
+from flask_cors import CORS
 
 try:
     from backend.evaluator import evaluate_typing_test
@@ -28,6 +29,11 @@ FRONTEND_DIR = PROJECT_ROOT / "frontend"
 SENTENCES_PATH = BACKEND_DIR / "sentences.json"
 
 app = Flask(__name__, static_folder=str(FRONTEND_DIR / "static"), static_url_path="/static")
+CORS(
+    app,
+    origins=[os.environ.get("FRONTEND_URL", "http://127.0.0.1:5000")],
+    supports_credentials=True
+)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "cybertype-dev-secret-key")
 
 ACTIVE_TESTS: Dict[str, Dict[str, Any]] = {}
